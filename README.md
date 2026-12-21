@@ -82,9 +82,11 @@ food-caster/
 ├── public/
 │   ├── favicon.ico
 │   └── recipes.json           # master recipe dataset
-├── server.js                  # Node.js + JSON-server backend
+├── server/                    # Express backend
+│   ├── server.js
+│   └── .env.example
 ├── package.json
-├── .env                       # environment variables
+├── .env.example               # frontend environment variable names
 └── README.md
 ```
 
@@ -101,25 +103,39 @@ cd FoodCaster
 ### 2️⃣ Install dependencies
 ```bash
 npm install
+cd server && npm install && cd ..
 ```
 
-### 3️⃣ Create `.env` file
-In the project root, add:
-```env
-# Backend
-VITE_API_URL=http://localhost:4000
+### 3️⃣ Create local environment files
+Copy the example files and fill in real values. Never commit `.env` files.
 
-# EmailJS configuration
+```bash
+cp .env.example .env
+cp server/.env.example server/.env
+```
+
+Frontend (`.env`):
+```env
+VITE_API_URL=http://localhost:4000
 VITE_EMAILJS_SERVICE_ID=your_service_id
 VITE_EMAILJS_TEMPLATE_ID=your_template_id
 VITE_EMAILJS_PUBLIC_KEY=your_public_key
 ```
 
-### 4️⃣ Run the backend (server.js)
-```bash
-npm run server
+Backend (`server/.env`):
+```env
+PORT=4000
+JWT_SECRET=your_jwt_secret_here
 ```
-> Starts JSON-based mock backend on `http://localhost:4000`
+
+Set a long, random `JWT_SECRET` in every environment (local and production). If a previous secret was committed, rotate it immediately.
+
+### 4️⃣ Run the backend
+```bash
+cd server
+npm start
+```
+> Starts the Express backend on `http://localhost:4000`
 
 ### 5️⃣ Run the frontend
 ```bash
@@ -138,7 +154,8 @@ npm run dev
    - `VITE_EMAILJS_SERVICE_ID`
    - `VITE_EMAILJS_TEMPLATE_ID`
    - `VITE_EMAILJS_PUBLIC_KEY`
-4. Hit **Deploy**.
+4. On the backend host, set `JWT_SECRET` (and SMTP variables if you send contact email). Rotate `JWT_SECRET` if an older value was ever committed.
+5. Hit **Deploy**.
 
 ---
 
@@ -160,7 +177,7 @@ npm run dev
 
 | Problem | Cause | Fix |
 |----------|--------|-----|
-| `ERR_CONNECTION_REFUSED` | Backend not running locally | Run `npm run server` |
+| `ERR_CONNECTION_REFUSED` | Backend not running locally | Run `npm start` in `server/` |
 | Email not sending | Missing EmailJS keys | Add keys to `.env` |
 | Rating duplicates | User rating logic not synced | Ensure `server.js` updated version |
 | Favicon 404 | Missing favicon.ico | Add one to `public/` |
